@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpulsaPro | Portal Inteligente de Empleabilidad</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Tipografía limpia y legible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- BARRA GLOBAL DE ACCESIBILIDAD Y CABECERA (30% Azul Oscuro) -->
+  <header class="global-header" role="banner">
+    <div class="header-container">
+      <div class="brand-area">
+        <span class="brand-logo" aria-hidden="true">IP</span>
+        <div>
+          <h1 class="brand-title">ImpulsaPro</h1>
+          <span class="brand-subtitle">Empleabilidad & Desarrollo Profesional</span>
+        </div>
+      </div>
+
+      <!-- Controles de Accesibilidad (WCAG AA) -->
+      <nav class="accessibility-bar" aria-label="Herramientas de accesibilidad">
+        <span class="acc-label">Accesibilidad:</span>
+        <button type="button" id="btn-font-dec" class="acc-btn" title="Reducir tamaño de texto" aria-label="Reducir tamaño de texto">A-</button>
+        <button type="button" id="btn-font-inc" class="acc-btn" title="Aumentar tamaño de texto" aria-label="Aumentar tamaño de texto">A+</button>
+        <button type="button" id="btn-dim-mode" class="acc-btn acc-btn-toggle" aria-pressed="false" title="Reducir brillo y suavizar contrastes">
+          Opacar Colores / Luz Tenue
+        </button>
+      </nav>
+
+      <!-- Estado de Sesión (Visible al entrar al portal) -->
+      <div id="user-session-badge" class="user-session-badge hidden">
+        <span id="user-display-name">Usuario</span>
+        <button type="button" id="btn-logout" class="btn-outline-light">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST (Estado del sistema - Nielsen) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =====================================================================
+       PANTALLA 1: ACCESO / INICIO DE SESIÓN (AUTH GATEWAY)
+       ===================================================================== -->
+  <main id="screen-auth" class="main-wrapper">
+    <section class="auth-gateway" aria-labelledby="auth-heading">
+      <div class="auth-intro">
+        <h2 id="auth-heading">Conecta tu talento con tu siguiente paso profesional</h2>
+        <p>Una plataforma adaptada a tu etapa: prácticas preprofesionales, primer empleo junior o posiciones senior especializadas.</p>
+      </div>
+
+      <div class="auth-card">
+        <!-- Pestañas de Acceso -->
+        <div class="auth-tabs" role="tablist">
+          <button type="button" role="tab" id="tab-login" class="auth-tab active" aria-selected="true" aria-controls="panel-login">Iniciar Sesión</button>
+          <button type="button" role="tab" id="tab-register" class="auth-tab" aria-selected="false" aria-controls="panel-register">Registrarse</button>
+        </div>
+
+        <!-- Formulario 1: Iniciar Sesión -->
+        <form id="panel-login" class="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div class="form-group">
+            <label for="login-email">Correo electrónico</label>
+            <input type="email" id="login-email" placeholder="ejemplo@correo.com" required />
+            <small class="error-msg" id="err-login-email"></small>
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Contraseña</label>
+            <input type="password" id="login-pass" placeholder="••••••••" required />
+            <small class="error-msg" id="err-login-pass"></small>
+          </div>
+          <button type="submit" class="btn-primary btn-block">Ingresar a mi cuenta</button>
+        </form>
+
+        <!-- Formulario 2: Registrarse -->
+        <form id="panel-register" class="auth-form hidden" role="tabpanel" aria-labelledby="tab-register" novalidate>
+          <div class="form-group">
+            <label for="reg-name">Nombre completo *</label>
+            <input type="text" id="reg-name" placeholder="Ej. Valeria Mendoza" required />
+            <small class="error-msg" id="err-reg-name"></small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-dni">DNI (8 dígitos) *</label>
+              <input type="text" id="reg-dni" inputmode="numeric" maxlength="8" placeholder="71234567" required />
+              <small class="error-msg" id="err-reg-dni"></small>
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Número de celular *</label>
+              <input type="tel" id="reg-phone" inputmode="numeric" maxlength="9" placeholder="987654321" required />
+              <small class="error-msg" id="err-reg-phone"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Correo electrónico *</label>
+            <input type="email" id="reg-email" placeholder="valeria@universidad.edu.pe" required />
+            <small class="error-msg" id="err-reg-email"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-segment">Segmento al que perteneces *</label>
+            <select id="reg-segment" required>
+              <option value="estudiantes">Estudiante Universitario (Busco Prácticas)</option>
+              <option value="egresados">Egresado / Recién Graduado (Primer Empleo)</option>
+              <option value="profesionales">Profesional con Experiencia (Senior / Especialista)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary btn-block">Crear cuenta y continuar</button>
+        </form>
+
+        <!-- Opción 3: Invitado -->
+        <div class="guest-divider">
+          <span>o explora sin compromiso</span>
+        </div>
+        <button type="button" id="btn-guest" class="btn-secondary btn-block">
+          Entrar como Invitado (Modo Exploración)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PANTALLA 2: PANEL PRINCIPAL POR SEGMENTO + BUSCADOR + MÓDULO IA
+       ===================================================================== -->
+  <main id="screen-dashboard" class="main-wrapper hidden">
+    
+    <!-- Banner de aviso si es Invitado -->
+    <div id="guest-banner" class="info-banner hidden" role="status">
+      <span>Estás navegando en <strong>Modo Invitado</strong>. Puedes explorar todas las ofertas, pero necesitarás completar tus datos para postular.</span>
+      <button type="button" id="btn-guest-register" class="btn-small-primary">Registrarme ahora</button>
+    </div>
+
+    <!-- Selector Superior de Segmentos (3 Vistas Dinámicas) -->
+    <section class="segment-selector-bar" aria-label="Selector de perfil profesional">
+      <button type="button" class="segment-tab active" data-segment="estudiantes">
+        <span class="seg-badge">Vista 1</span>
+        <strong>Estudiantes Universitarios</strong>
+        <small>Prácticas & horarios flexibles</small>
+      </button>
+      <button type="button" class="segment-tab" data-segment="egresados">
+        <span class="seg-badge">Vista 2</span>
+        <strong>Egresados</strong>
+        <small>Trainee & primer empleo junior</small>
+      </button>
+      <button type="button" class="segment-tab" data-segment="profesionales">
+        <span class="seg-badge">Vista 3</span>
+        <strong>Profesionales</strong>
+        <small>Senior, híbrido & liderazgo</small>
+      </button>
+    </section>
+
+    <!-- MÓDULO HUMAN-AI INTERACTION (Dinámico según segmento, con control total) -->
+    <section id="ai-module-container" class="ai-card" aria-labelledby="ai-module-title">
+      <div class="ai-header">
+        <span class="ai-tag">Sugerencia IA (Simulación)</span>
+        <h3 id="ai-module-title">Cargando recomendación...</h3>
+      </div>
+      <p id="ai-module-justification" class="ai-justification"></p>
+      
+      <!-- Panel oculto para modificar criterios IA -->
+      <div id="ai-criteria-editor" class="ai-criteria-editor hidden">
+        <label id="ai-criteria-label" for="ai-criteria-input">Ajustar criterio:</label>
+        <div class="ai-criteria-controls">
+          <select id="ai-criteria-input"></select>
+          <button type="button" id="btn-ai-apply-criteria" class="btn-small-primary">Recalcular</button>
+        </div>
+      </div>
+
+      <div class="ai-actions">
+        <button type="button" id="btn-ai-accept" class="btn-primary btn-sm">Aceptar sugerencia</button>
+        <button type="button" id="btn-ai-modify" class="btn-outline btn-sm">Modificar criterios</button>
+        <button type="button" id="btn-ai-reject" class="btn-ghost btn-sm">Rechazar / Ocultar</button>
+      </div>
+    </section>
+
+    <!-- LAYOUT PRINCIPAL: PANEL DE FILTROS + LISTADO DE OFERTAS -->
+    <div class="dashboard-grid">
+      
+      <!-- Panel de Filtros (Clasificación Múltiple - 30% Azul Oscuro) -->
+      <aside class="filters-panel" aria-labelledby="filters-heading">
+        <h2 id="filters-heading">Filtrar Oportunidades</h2>
+        <form id="filter-form">
+          <div class="filter-group">
+            <label for="filter-career">Carrera / Área</label>
+            <select id="filter-career">
+              <option value="">Todas las carreras</option>
+              <option value="Ingeniería de Sistemas">Ingeniería de Sistemas / TI</option>
+              <option value="Administración">Administración y Negocios</option>
+              <option value="Marketing">Marketing y Diseño</option>
+              <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+              <option value="Contabilidad">Contabilidad y Finanzas</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-experience">Tiempo / Experiencia</label>
+            <select id="filter-experience">
+              <option value="">Cualquier nivel</option>
+              <option value="Sin experiencia">Sin experiencia (Estudiantes)</option>
+              <option value="0 - 1 año">0 a 1 año (Junior / Trainee)</option>
+              <option value="3+ años">3 a 5 años (Especialista)</option>
+              <option value="5+ años">Más de 5 años (Senior / Líder)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-schedule">Horario</label>
+            <select id="filter-schedule">
+              <option value="">Todos los horarios</option>
+              <option value="Mañana">Mañana (Part-time)</option>
+              <option value="Tarde">Tarde (Part-time)</option>
+              <option value="Flexible">Flexible (Por objetivos)</option>
+              <option value="Full-time">Full-time</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-location">Ubicación / Modalidad</label>
+            <select id="filter-location">
+              <option value="">Todas las ubicaciones</option>
+              <option value="Remoto">100% Remoto</option>
+              <option value="Híbrido - San Isidro">Híbrido - San Isidro</option>
+              <option value="Híbrido - Miraflores">Híbrido - Miraflores</option>
+              <option value="Presencial - Surco">Presencial - Surco</option>
+              <option value="Presencial - Cercado">Presencial - Cercado de Lima</option>
+            </select>
+          </div>
+
+          <div class="filter-buttons">
+            <button type="submit" class="btn-primary btn-block">Filtrar</button>
+            <button type="button" id="btn-clear-filters" class="btn-outline-light btn-block">Limpiar</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Listado de Ofertas (60% Blanco + Revelación Progresiva) -->
+      <section class="jobs-section" aria-labelledby="jobs-list-heading">
+        <div class="jobs-header">
+          <div>
+            <h2 id="jobs-list-heading">Ofertas recomendadas</h2>
+            <p id="jobs-count-text" class="jobs-count">Mostrando 0 oportunidades</p>
+          </div>
+        </div>
+
+        <div id="jobs-list" class="jobs-grid">
+          <!-- Las tarjetas se renderizan dinámicamente desde app.js -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       PANTALLA 3: RESUMEN Y CONFIRMACIÓN DE POSTULACIÓN
+       ===================================================================== -->
+  <main id="screen-application" class="main-wrapper hidden">
+    <section class="application-container" aria-labelledby="app-summary-heading">
+      <div class="app-card">
+        <div class="app-card-header">
+          <span class="step-indicator">Paso final de postulación</span>
+          <h2 id="app-summary-heading">Resumen y Confirmación de Postulación</h2>
+        </div>
+
+        <!-- Resumen Detallado de la Oferta -->
+        <div class="summary-box">
+          <h3>Detalles de la Vacante Seleccionada</h3>
+          <dl class="summary-grid" id="job-summary-details">
+            <!-- Rellenado dinámico -->
+          </dl>
+        </div>
+
+        <!-- Datos del Postulante (Si es invitado permite completar rápidamente) -->
+        <div class="summary-box">
+          <h3>Datos del Postulante</h3>
+          <div id="applicant-registered-view">
+            <dl class="summary-grid" id="applicant-summary-details"></dl>
+          </div>
+
+          <!-- Formulario rápido si entró como Invitado -->
+          <form id="guest-quick-form" class="hidden" novalidate>
+            <p class="helper-text">Entraste como invitado. Completa estos datos mínimos para registrar tu postulación:</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="quick-name">Nombre completo *</label>
+                <input type="text" id="quick-name" required />
+                <small class="error-msg" id="err-quick-name"></small>
+              </div>
+              <div class="form-group">
+                <label for="quick-dni">DNI (8 dígitos) *</label>
+                <input type="text" id="quick-dni" maxlength="8" inputmode="numeric" required />
+                <small class="error-msg" id="err-quick-dni"></small>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="quick-email">Correo electrónico *</label>
+                <input type="email" id="quick-email" required />
+                <small class="error-msg" id="err-quick-email"></small>
+              </div>
+              <div class="form-group">
+                <label for="quick-phone">Celular *</label>
+                <input type="tel" id="quick-phone" maxlength="9" inputmode="numeric" required />
+                <small class="error-msg" id="err-quick-phone"></small>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Estado de Éxito y Comprobante (Oculto hasta confirmar) -->
+        <div id="application-receipt" class="receipt-box hidden" role="status">
+          <div class="receipt-header">
+            <span class="check-circle" aria-hidden="true">✓</span>
+            <div>
+              <h3>¡Postulación Confirmada con Éxito!</h3>
+              <p>Código de seguimiento: <strong id="receipt-code">POST-2026-000</strong></p>
+            </div>
+          </div>
+          <p class="receipt-note">Hemos enviado una copia de este comprobante a tu correo electrónico. La empresa revisará tu perfil en un plazo de 3 a 5 días hábiles.</p>
+          <div class="receipt-actions">
+            <button type="button" id="btn-download-receipt" class="btn-secondary">Descargar Comprobante (.TXT)</button>
+            <button type="button" id="btn-back-after-success" class="btn-primary">Volver a ofertas</button>
+          </div>
+        </div>
+
+        <!-- Botones de Acción (Control y libertad del usuario - Nielsen) -->
+        <div id="application-action-bar" class="app-actions">
+          <button type="button" id="btn-cancel-application" class="btn-outline">Volver / Cancelar</button>
+          <button type="button" id="btn-confirm-application" class="btn-primary">Confirmar Postulación</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       ASISTENTE VIRTUAL FLOTANTE (CHATBOT BÁSICO)
+       ===================================================================== -->
+  <div class="chatbot-wrapper">
+    <button type="button" id="chatbot-toggle" class="chatbot-fab" aria-expanded="false" aria-controls="chatbot-window" aria-label="Abrir asistente virtual">
+      💬 Asistente IA
+    </button>
+
+    <section id="chatbot-window" class="chatbot-window hidden" aria-label="Chat de ayuda profesional">
+      <div class="chatbot-header">
+        <div>
+          <strong>Guía Virtual ImpulsaPro</strong>
+          <small>En línea • Respuesta inmediata</small>
+        </div>
+        <button type="button" id="chatbot-close" class="chatbot-close-btn" aria-label="Cerrar chat">✕</button>
+      </div>
+
+      <div id="chatbot-messages" class="chatbot-messages" role="log" aria-live="polite">
+        <div class="chat-msg bot">
+          ¡Hola! Soy tu asistente de empleabilidad. Pregúntame sobre: <strong>cómo postular</strong>, <strong>requisitos de DNI</strong>, o tips para <strong>estudiantes</strong>, <strong>egresados</strong> o <strong>profesionales</strong>.
+        </div>
+      </div>
+
+      <div class="chatbot-quick-chips">
+        <button type="button" class="chip-btn" data-q="¿Cómo postular?">¿Cómo postular?</button>
+        <button type="button" class="chip-btn" data-q="Requisito DNI">Requisito DNI</button>
+        <button type="button" class="chip-btn" data-q="Tips para mi perfil">Tips para mi perfil</button>
+      </div>
+
+      <form id="chatbot-form" class="chatbot-input-area">
+        <input type="text" id="chatbot-input" placeholder="Escribe tu consulta aquí..." aria-label="Escribe tu consulta" required />
+        <button type="submit" class="btn-primary btn-sm">Enviar</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
